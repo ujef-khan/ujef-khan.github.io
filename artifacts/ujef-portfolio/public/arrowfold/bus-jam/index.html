@@ -142,6 +142,36 @@ body:not(.landing) #levels{display:none}
 .guide summary{font-size:15px;cursor:pointer;font-weight:650;padding:8px 0}
 #topic{font-weight:650;text-align:center;margin:10px auto;font-size:15px}
 body:not(.landing) #topic{display:none}
+body[data-scenery] {background:var(--wash) var(--art) center bottom/100% auto fixed no-repeat}
+body[data-scenery].dark {background-color:#11222b;background-blend-mode:soft-light}
+body[data-scenery] main {background:color-mix(in srgb,var(--wash) 92%,transparent);border-radius:24px;padding:14px 10px}
+body[data-scenery].dark main {background:#101c21ef}
+body[data-scenery] #banner {background:var(--art) center/cover}
+body[data-scenery] #banner svg>rect {opacity:.13}
+body[data-scenery] #viewport {outline:3px solid var(--trim)}
+body[data-scenery] #board:not(.lite) {background:linear-gradient(#ffffffdb,#ffffffdb),var(--art) center/cover}
+body[data-scenery].dark #board:not(.lite) {background:linear-gradient(#10222bdd,#10222bdd),var(--art) center/cover}
+#popup.market {padding:18px;scrollbar-width:thin}
+.market .storeTabs {display:flex;gap:4px;background:#718e8720;padding:4px;border-radius:16px}
+.market .storeTabs button {flex:1;min-width:0;padding:10px 2px;margin:0;font-size:13px;box-shadow:none;background:transparent}
+.market .storeTabs button[aria-pressed=true] {color:#bef978;background:#123e3e}
+.market .items {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.market .items button {display:grid;gap:5px;padding:6px 6px 10px;width:100%;margin:0;font-size:14px;box-shadow:none;border:2px solid transparent}
+.market .items button[aria-pressed=true] {border-color:#159884;background:#bafa7733}
+.market .items button:disabled {opacity:1}
+.market .items small {font-size:12px;letter-spacing:0;color:inherit;font-weight:500}
+.market .sample {border-radius:11px;height:63px;overflow:hidden;display:flex;justify-content:center;align-items:center}
+.market .sample svg {width:100%;background:none;box-shadow:none}
+.market .items button:enabled:hover {border-color:#159884}
+.market p,#spot p {font-size:14px;line-height:1.45;margin:10px auto}
+.market .bonus {width:100%;font-size:14px;margin:10px auto 0;background:#123e3e;color:#bef978}
+#spot {padding:18px;background:#122e34;color:#fff}
+#spot p {color:#dbeced}
+#spot .preview {aspect-ratio:2.7;background-size:cover;border-radius:16px;margin:12px 0;position:relative;overflow:hidden}
+#spot .preview svg {background:transparent;box-shadow:none;width:100%}
+#spot small {color:#bef978;letter-spacing:1.8px}
+#spot progress {width:100%;height:7px;accent-color:#bafa77}
+#spot button {color:#173638;background:#bef978}
 </style></head><body>
 <main>
 <header><button id="backHome">‹ Home</button><i>↱</i><span class="brand">ArrowFold</span><button id="sound" aria-label="Sound">♫</button><button id="night" aria-label="Dark mode">☾</button><button id="levels" aria-label="Levels">▦</button><button id="help" aria-label="How to play">?</button></header>
@@ -220,7 +250,7 @@ settings()
 const dateKey=()=>Number(new Date(Date.now()+19800000).toISOString().slice(0,10).replaceAll('-',''))
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 function tick(){
- if(atHome||finished||hall.open||look)return
+ if(atHome||finished||hall.open||look||inBreak)return
  const t=performance.now()
  if(clock!==null){let delta=t-clock,used=Math.min(ice,delta);ice-=used;elapsed+=delta-used;clock=t;if(used)sync()}
  const left=limit-Math.floor(elapsed/1000)
@@ -306,7 +336,7 @@ function start(k){
  if(mode<2)campaign=k
  recordKey=mode+'-'+(mode>=2?day:k)+(kind?'-'+kind:'')
  Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
- hints=0;elapsed=0;clock=null;finished=false
+ hints=0;elapsed=0;clock=null;finished=false;revived=false
  paths=mode>=2?generate():campaignBoard(k,kind);if(mode===3)clock=performance.now();limit=15+paths.length*3;tick();total=paths.length;lives=3;historyStack=[]
  let side=(n+1)*40
  board.setAttribute('viewBox','0 0 '+side+' '+side)
@@ -416,7 +446,7 @@ function bounce(p,g,hit,done){
 }
 
 function tap(p,g){
- if(returning||look)return
+ if(returning||look||inBreak)return
  if(!lives||!paths.includes(p)||g.classList.contains('bad')||!begin())return
  board.querySelector('.lit')?.classList.remove('lit')
  let hit=blocker(p,cells(paths)),now=epoch
@@ -427,7 +457,7 @@ function tap(p,g){
   bounce(p,g,hit,()=>{
    if(epoch!==now||lives)return
    if(mode===3)modal('Race over','Try a new run.','Classic',exitRace)
-   else modal('Lives khatam','Isi board ko dobara try karo.','Try again',()=>start(level))
+   else outOfLives()
   })
   return
  }
@@ -466,6 +496,7 @@ function tap(p,g){
   const oldTier=progressData().rank
   const prev=records[recordKey],seconds=Math.max(1,Math.ceil(elapsed/1000))
   earned=prev?0:rating()*10;player.coins+=earned
+  if(mode<2)player.breakWins=Math.min(4,(player.breakWins||0)+1)
   records[recordKey]={stars:Math.max(prev?.stars||0,rating()),time:Math.min(prev?.time??Infinity,seconds)}
   sync();promotion=progressData().rank>oldTier?tiers[progressData().rank][0]:null
   try{localStorage.afRecords=JSON.stringify(records)}catch{}
@@ -476,15 +507,16 @@ function tap(p,g){
  }
 }
 function modal(title,info,label,action){
+ popup.classList.remove('market')
  popup.innerHTML='<h2>'+title+'</h2><p>'+info+'</p><button class="primary">'+label+'</button>'
  popup.querySelector('button').onclick=()=>{popup.close();action?.()}
  if(!popup.open)popup.showModal()
 }
 function win(){
  modal(mode===2?'Daily complete!':level===1000?'Final board clear!':'Level '+level+' clear!',
- '★'.repeat(rating())+'☆'.repeat(3-rating())+'<br>'+total+' arrows · '+fmt(Math.max(1,Math.ceil(elapsed/1000)))+' · '+hints+' hints / boosts<br>+'+earned+' coins'+(promotion?'<br>♛ New rank · '+promotion:''),
+ '★'.repeat(rating())+'☆'.repeat(3-rating())+'<br>'+total+' '+['arrows','cars','buses'][kind]+' · '+fmt(Math.max(1,Math.ceil(elapsed/1000)))+' · '+hints+' hints / boosts<br>+'+earned+' coins'+(promotion?'<br>♛ New rank · '+promotion:''),
  mode===2?'Back to Classic':level===1000?'Play again':'Next level',()=>{
- if(mode===2){mode=0;start(campaign)}else start(level%1000+1)
+ if(mode===2){mode=0;start(campaign)}else nextCampaign()
  })
  const replay=document.createElement('button');replay.textContent='Replay';replay.onclick=()=>start(level);popup.append(replay);const back=document.createElement('button');back.textContent='Home';back.onclick=home;popup.append(back)
 }
@@ -538,38 +570,299 @@ $('profile').onclick=()=>{
  modal('My profile',all.length+' boards cleared · '+all.reduce((a,b)=>a+b.stars,0)+' ★<br>Highest level '+highest+' · '+player.coins+' coins<br><br>Race nickname','Save',()=>{player.name=input.value.trim()||'Player';sync()})
  const input=document.createElement('input');input.maxLength=14;input.value=player.name;input.ariaLabel='Nickname';popup.lastChild.before(input)
 }
-function shop(){
- modal('Arrow shop','◉ '+player.coins+' coins · First clear gives 10 coins per star.<br>Bomb removes one arrow. Freeze stops Time Rush for 10s.','Done')
- skinNames.forEach((label,i)=>{
- const owned=player.owned.includes(i),price=i*30
- let b=addButton(label+' · '+(i===player.skin?'Equipped':owned?'Equip':price+' coins'),()=>{
- if(!owned){if(player.coins<price)return;player.coins-=price;player.owned.push(i)}
- player.skin=i;sync()
- paths.forEach(p=>$('p'+p.id).style.color=palettes[i][p.id%5])
- shop()
- },i===player.skin||(!owned&&price>player.coins))
- b.style.borderLeft='12px solid '+palettes[i][1]
- })
- if(adReady&&mode===0)addButton('Watch ad · +20 coins',reward)
+const finishes=[
+ {name:'Factory',cost:0},
+ {name:'Rally',cost:90,colors:['#f2463a','#126fe2','#f2a61d','#14ac88','#8738ce']},
+ {name:'Aurora',cost:140,colors:['#00b8ac','#845df9','#f24e9b','#1595e5','#fd7f37']},
+ {name:'Grand Prix',cost:200,colors:['#ffbb25','#be2634','#1c65cd','#9563ce','#009073']}
+]
+const landscapes=[
+ {name:'Classic',cost:0},
+ {name:'Alps',cost:90,wash:'#edf6fa',trim:'#54a2bc',sky:['#3188c0','#feeed1']},
+ {name:'Desert',cost:120,wash:'#fff3e1',trim:'#d87846',sky:['#ed8260','#ffe187']},
+ {name:'Night City',cost:150,wash:'#eeeafd',trim:'#8669e0',sky:['#172552','#b976c4']}
+]
+player.garage??=[0]
+player.places??=[0]
+player.finish??=0
+player.place??=0
+function paintScene(index){
+ const canvas=document.createElement('canvas')
+ canvas.width=840
+ canvas.height=290
+ const ctx=canvas.getContext('2d')
+ const sky=ctx.createLinearGradient(0,0,0,290)
+ landscapes[index].sky.forEach((color,i)=>sky.addColorStop(i,color))
+ ctx.fillStyle=sky
+ ctx.fillRect(0,0,840,290)
+ function polygon(color,points){
+  ctx.fillStyle=color
+  ctx.beginPath()
+  for(const point of points)ctx.lineTo(...point)
+  ctx.closePath()
+  ctx.fill()
+ }
+ ctx.fillStyle=index===3?'#f4eaff':'#ffedac'
+ ctx.beginPath()
+ ctx.arc(610,84,48,0,Math.PI*2)
+ ctx.fill()
+ if(index===1){
+  for(const [x,y] of [[0,100],[140,66],[405,55],[780,84],[278,28],[515,118]]){
+   polygon('#537fa3',[[x-195,270],[x,y],[x+190,270]])
+   polygon('#254e74',[[x,y],[x+190,270],[x+39,270]])
+   polygon('#f6ffff',[[x-65,y+(270-y)/3],[x,y],[x+64,y+(270-y)/3],[x+16,y+40],[x-8,y+60],[x-24,y+42]])
+  }
+  polygon('#207a89',[[0,221],[840,221],[840,290],[0,290]])
+  for(let i=0;i<50;i++){
+   ctx.fillStyle='#a8e3df77'
+   ctx.fillRect(i*143%840,226+i*17%64,8+i%28,2)
+  }
+ }else if(index===2){
+  for(const [x,y] of [[120,105],[315,130],[690,170]]){
+   polygon('#aa5342',[[x-90,252],[x-40,y+62],[x-31,y],[x+32,y],[x+41,y+74],[x+95,252]])
+   polygon('#d46942',[[x-31,y],[x+8,y],[x-5,252],[x-84,252],[x-38,y+58]])
+  }
+  for(const [i,color] of ['#f3b457','#e28c42','#a74834'].entries()){
+   ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,290)
+   for(let x=0;x<=840;x+=3)ctx.lineTo(x,185+i*38+24*Math.sin(x/104+i*2))
+   ctx.lineTo(840,290);ctx.fill()
+  }
+ }else{
+  for(let i=0;i<82;i++){ctx.fillStyle='#ffffffaa';ctx.fillRect(147*i%840,37*i%120,2,2)}
+  for(let i=0;i<24;i++){
+   const x=36*i, y=72+i*67%122
+   ctx.fillStyle=i%2?'#252a5a':'#181e44'
+   ctx.fillRect(x,y,37,300)
+   ctx.fillStyle=i%3?'#68e9f6':'#ffa6cf'
+   ctx.fillRect(x,y,34,3)
+   for(let j=0;j<36;j++)if((i*j+j+3)%7<3)ctx.fillRect(x+5+j%3*10,y+10+Math.floor(j/3)*12,5,4)
+  }
+  ctx.fillStyle='#131634';ctx.fillRect(0,248,840,42)
+  ctx.fillStyle='#fa80af';ctx.fillRect(0,255,840,3)
+ }
+ return 'url('+canvas.toDataURL()+')'
 }
-$('shop').onclick=shop
-// Keep advertising disabled until the publisher has approved this origin and configured consent.
+function scenery(index){
+ const scene=landscapes[index]
+ if(!index)return 'linear-gradient(145deg,#133e40,#12877b)'
+ return scene.art??=paintScene(index)
+}
+function applyStyle(){
+ const body=document.body,place=landscapes[player.place]
+ if(player.place){
+  body.dataset.scenery=place.name
+  body.style.setProperty('--art',scenery(player.place))
+  body.style.setProperty('--wash',place.wash)
+  body.style.setProperty('--trim',place.trim)
+ }else delete body.dataset.scenery
+ const paint=finishes[player.finish].colors||['#ec9d36','#33b7ad','#e26859']
+ $('fleet').innerHTML=vehicle(98,112,0,2,paint[0])+vehicle(210,112,0,1,paint[1])+vehicle(370,36,0,1,paint[2])
+}
+function vehiclePalette(){
+ return finishes[player.finish].colors||palettes[player.skin]
+}
+const shopTabs=['Garage','Themes','Arrows','Perks']
+let shopTab=0
+function shop(message=''){
+ modal('Shop','', 'Done')
+ popup.classList.add('market')
+ const info=popup.querySelector('p')
+ info.textContent='◉ '+player.coins+' coins · '+(message||'Earn 10 per star on your first clear.')
+ const tabs=document.createElement('nav')
+ tabs.className='storeTabs'
+ popup.lastChild.before(tabs)
+ shopTabs.forEach((label,index)=>{
+  const button=document.createElement('button')
+  button.textContent=label
+  button.setAttribute('aria-pressed',index===shopTab)
+  button.onclick=()=>{shopTab=index;shop()}
+  tabs.append(button)
+ })
+ if(shopTab===3){
+  const status=document.createElement('p')
+  status.textContent=player.noAds?'Automatic breaks are off on this browser.':'Remove automatic breaks on this browser. Optional rewards stay available.'
+  popup.lastChild.before(status)
+  addButton(player.noAds?'Ad-free equipped':'Remove ads · 300 coins',()=>{
+   if(player.coins<300)return shop('Need '+(300-player.coins)+' more coins.')
+   player.coins-=300;player.noAds=true;sync();shop('Automatic breaks removed.')
+  },player.noAds)
+ }else{
+  const items=document.createElement('div')
+  items.className='items'
+  popup.lastChild.before(items)
+  const [catalog,owned,active]=[
+   [finishes,'garage','finish'],[landscapes,'places','place'],
+   [skinNames.map((name,i)=>({name,cost:i*30})),'owned','skin']
+  ][shopTab]
+  catalog.forEach(({name,cost,colors},i)=>{
+   const button=document.createElement('button')
+   const selected=player[active]===i
+   const price=player[owned].includes(i)?0:cost
+   button.setAttribute('aria-pressed',selected)
+   button.disabled=selected
+   button.innerHTML='<div class="sample"></div><span>'+name+'</span><small>'+(selected?'Equipped':price?'Unlock · '+price+' ◉':'Equip')+'</small>'
+   const preview=button.firstChild
+   if(shopTab===0){
+    const paint=colors||['#169589','#faa51f']
+    preview.style.background='#24394a'
+    preview.innerHTML='<svg viewBox="0 0 150 74">'+vehicle(75,19,0,1,paint[0])+vehicle(75,55,0,2,paint[1])+'</svg>'
+   }else if(shopTab===1)preview.style.background=scenery(i)+' center/cover'
+   else preview.style.background='linear-gradient(120deg,'+palettes[i].map((color,j)=>color+' '+j*20+'% '+(j+1)*20+'%').join(',')+')'
+   button.onclick=()=>{
+    if(price>player.coins)return shop('Need '+(price-player.coins)+' more coins.')
+    if(price){player.coins-=price;player[owned].push(i)}
+    player[active]=i
+    sync();applyStyle()
+    if(!atHome&&!returning)render()
+    shop(name+' equipped.')
+   }
+   items.append(button)
+  })
+ }
+ if(mode!==3){
+  const bonus=addButton(navigator.onLine?'Watch 10s promo · +50 coins':'Offline · Rewards unavailable',()=>showBreak('coins',success=>{
+   if(success){player.coins+=50;sync()}
+   shop(success?'50 coins added.':'Promo skipped or unavailable.')
+  }),!navigator.onLine)
+  bonus.className='bonus'
+ }
+ popup.scrollTop=0
+}
+$('shop').onclick=()=>{if(!returning&&!finished)shop()}
+
+// Enable the network only after the site's approval and consent setup.
 const publisher=''
-let adReady=false
-if(/^ca-pub-[0-9]{16}$/.test(publisher)&&location.protocol==='https:'){
- const script=document.createElement('script');script.async=true;script.crossOrigin='anonymous'
+let networkReady=false
+function loadNetwork(){
+ if(!navigator.onLine||!/^ca-pub-[0-9]{16}$/.test(publisher)||location.protocol!=='https:'||window.adBreak)return
+ const script=document.createElement('script')
+ script.async=true
+ script.crossOrigin='anonymous'
  script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+publisher
  script.dataset.adClient=publisher
  window.adsbygoogle=window.adsbygoogle||[]
- window.adBreak=window.adConfig=o=>window.adsbygoogle.push(o)
+ window.adBreak=window.adConfig=options=>window.adsbygoogle.push(options)
+ window.adConfig({preloadAdBreaks:'on',onReady:()=>{networkReady=true}})
  document.head.append(script)
- window.adConfig({preloadAdBreaks:'on',onReady:()=>adReady=true})
 }
-function reward(){
- if(!adReady)return
- adReady=false;let viewed=false
- window.adBreak({type:'reward',name:'coins',beforeReward:show=>show(),adDismissed:()=>{},adViewed:()=>{if(!viewed){player.coins+=20;sync();viewed=true}},adBreakDone:()=>{adReady=true;shop();if(!viewed)popup.querySelector('p').textContent='Ad unavailable or skipped. No coins added.'}})
+loadNetwork()
+window.addEventListener('online',loadNetwork)
+let inBreak=false
+let revived=false
+const spot=document.createElement('dialog')
+spot.id='spot'
+spot.setAttribute('aria-label','ArrowFold promo')
+document.body.append(spot)
+function showBreak(type,callback){
+ if(inBreak)return
+ if(!navigator.onLine){callback(false);return}
+ const reward=type!=='next'
+ const ticket=epoch
+ inBreak=true
+ const resumeClock=clock!==null
+ let done=false,viewed=false,frame
+ const end=success=>{
+  if(done)return
+  done=true
+  clearTimeout(timeout)
+  cancelAnimationFrame(frame)
+  window.removeEventListener('offline',disconnect)
+  spot.close()
+  inBreak=false
+  if(ticket!==epoch)return
+  if(resumeClock)clock=performance.now()
+  callback(success)
+ }
+ const disconnect=()=>end(false)
+ const timeout=setTimeout(disconnect,6000)
+ spot.innerHTML='<p>Checking availability…</p><button>Cancel</button>'
+ spot.oncancel=event=>{event.preventDefault();disconnect()}
+ spot.querySelector('button').onclick=disconnect
+ spot.showModal()
+ if(networkReady){
+  let watchdog
+  function finishNetwork(){
+   clearTimeout(watchdog)
+   end(viewed)
+  }
+  const options={
+   type:reward?'reward':'next',name:type,
+   beforeAd:()=>{if(!done)spot.close()},
+   adBreakDone:finishNetwork
+  }
+  if(reward){
+   options.beforeReward=show=>{if(!done)show()}
+   options.adViewed=()=>{viewed=true}
+   options.adDismissed=()=>{viewed=false}
+  }
+  clearTimeout(timeout)
+  watchdog=setTimeout(finishNetwork,90000)
+  try{window.adBreak(options)}catch{finishNetwork()}
+  return
+ }
+ window.addEventListener('offline',disconnect)
+ // House promos run only when the game origin can actually be reached.
+ fetch('/arrowfold/icon.svg',{cache:'no-store'}).then(response=>{
+  if(done)return
+  if(!response.ok||!navigator.onLine||!response.headers.get('content-type')?.includes('svg'))return disconnect()
+  clearTimeout(timeout)
+  const place=1+((player.promoIndex||0)%3)
+  player.promoIndex=place
+  sync()
+  const duration=reward?10000:4000
+  const label=type==='life'?'+1 life':'+50 coins'
+  spot.innerHTML='<small>ARROWFOLD PROMO</small><h2>'+landscapes[place].name+'</h2>'+
+   '<div class="preview"><svg viewBox="0 0 400 145"><path d="M0 115H400" stroke="#243849" stroke-width="58"/><path d="M0 115H400" stroke="#faebc5" stroke-dasharray="12 10" stroke-width="3"/><g id="convoy">'+
+   vehicle(0,115,0,1,'#ffbb25')+vehicle(-116,115,0,2,'#13c4aa')+'</g></svg></div>'+
+   '<p>Unlock this look in Shop → Themes.</p><progress max="'+duration+'" value="0"></progress><p class="countdown"></p><button>'+(reward?'Skip without reward':'Continue')+'</button>'
+  spot.querySelector('.preview').style.backgroundImage=scenery(place)
+  spot.querySelector('button').onclick=disconnect
+  const bar=spot.querySelector('progress')
+  const count=spot.querySelector('.countdown')
+  let last=performance.now(),watched=0
+  function advance(time){
+   if(done)return
+   if(!document.hidden)watched+=Math.min(250,Math.max(0,time-last))
+   last=time
+   bar.value=watched
+   $('convoy').setAttribute('transform','translate('+(-48+640*(watched%4000)/4000)+' 0)')
+   const seconds=Math.ceil((duration-watched)/1000)
+   count.textContent=(reward?label+' in ':'Next level in ')+seconds+'s'
+   if(watched>=duration)return end(true)
+   frame=requestAnimationFrame(advance)
+  }
+  frame=requestAnimationFrame(advance)
+ }).catch(disconnect)
 }
+function outOfLives(message=''){
+ modal('Lives khatam',message||'Isi board ko dobara try karo.','Try again',()=>start(level))
+ if(mode<2&&!revived&&navigator.onLine){
+  addButton('Watch 10s promo · +1 life',()=>showBreak('life',success=>{
+   if(!success)return outOfLives('Promo skipped or unavailable. Try again.')
+   revived=true
+   lives=1
+   finished=false
+   popup.close()
+   stats('One extra life · Choose a clear path.')
+  }))
+ }
+}
+function nextCampaign(){
+ const next=()=>start(level%1000+1)
+ if(player.noAds||!navigator.onLine)return next()
+ if(player.breakWins>=4&&Date.now()-(player.lastBreak||0)>=180000){
+  player.breakWins=0
+  player.lastBreak=Date.now()
+  sync()
+  showBreak('next',next)
+ }else next()
+}
+function refreshOnline(){
+ if(popup.open&&popup.classList.contains('market'))shop()
+ else if(popup.open&&finished&&!lives&&mode<2)outOfLives()
+}
+window.addEventListener('online',refreshOnline)
+window.addEventListener('offline',refreshOnline)
 function choose(page=Math.floor((campaign-1)/25)){
  modal('Levels '+(page*25+1)+'–'+(page*25+25),'Complete a level to unlock the next one.','Back')
  const grid=document.createElement('div');grid.className='grid';popup.lastChild.before(grid)
@@ -750,7 +1043,7 @@ function home(){
  let unlocked=1
  try{unlocked=Number(localStorage[keys[i]])||1}catch{}
  let b=document.createElement('button')
- b.innerHTML='<svg viewBox="0 0 144 68" aria-hidden="true">'+(i?vehicle(72,34,0,i,i===1?'#00847a':'#e38423'):'<path d="M23 48H60V20H119M101 6L119 20 101 35" fill="none" stroke="#6455cb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>')+'</svg>'+name+'<small>Level '+unlocked+'</small>'
+ b.innerHTML='<svg viewBox="0 0 144 68" aria-hidden="true">'+(i?vehicle(72,34,0,i,finishes[player.finish].colors?.[i-1]||(i===1?'#00847a':'#e38423')):'<path d="M23 48H60V20H119M101 6L119 20 101 35" fill="none" stroke="#6455cb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>')+'</svg>'+name+'<small>Level '+unlocked+'</small>'
  b.setAttribute('aria-pressed',i===kind);b.onclick=()=>{
  if(initialMode>=0&&initialMode!==i){location.assign(['/arrowfold/arrow-escape/','/arrowfold/car-parking/','/arrowfold/bus-jam/'][i]);return}
  selectKind(i);home();note(410+i*100)}
@@ -821,7 +1114,7 @@ function campaignBoard(k,type){
 }
 function renderVehicle(p){
  const [a,b]=direction(p),[x,y]=pos(p.at(-1)),z=(p.length-1)*20
- board.insertAdjacentHTML('beforeend',`<g id="p${p.id}" tabindex="0" role="button" aria-label="${names[kind]} ${p.id+1} ${a?(a>0?'right':'left'):(b>0?'down':'up')}" style="color:${palettes[player.skin][p.id%5]}">${vehicle(x-z*a,y-z*b,Math.atan2(b,a)*180/Math.PI,kind)}<path d="M${p.map(pos).join(' L')}" fill="none" stroke="transparent" stroke-width="38" stroke-linecap="round"/></g>`)
+ board.insertAdjacentHTML('beforeend',`<g id="p${p.id}" tabindex="0" role="button" aria-label="${names[kind]} ${p.id+1} ${a?(a>0?'right':'left'):(b>0?'down':'up')}" style="color:${vehiclePalette()[p.id%5]}">${vehicle(x-z*a,y-z*b,Math.atan2(b,a)*180/Math.PI,kind)}<path d="M${p.map(pos).join(' L')}" fill="none" stroke="transparent" stroke-width="38" stroke-linecap="round"/></g>`)
  const g=$('p'+p.id);g.onclick=()=>tap(p,g);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();tap(p,g)}}
 }
 function drive(p,g){
@@ -859,7 +1152,7 @@ function lite(){
  board.setAttribute('viewBox',[20-6*n,20-6*n,52*n,52*n].join(' '))
  $('tour').disabled=false
  $('vista').src='/arrowfold/vista.jpg?v=2'
- if(!player.skin)for(const p of paths){const g=$('p'+p.id);if(g)g.style.color=['#3fbaff','#ed5144','#f7b434','#30d49b','#be88ff','#f98140'][p.id%6]}
+ if(!player.skin&&!player.finish)for(const p of paths){const g=$('p'+p.id);if(g)g.style.color=['#3fbaff','#ed5144','#f7b434','#30d49b','#be88ff','#f98140'][p.id%6]}
 }
 function lakeFail(err){
  console.warn(err)
@@ -886,7 +1179,7 @@ async function mountLake(){
  glCanvas.hidden=false;board.style.display='none'
  glCanvas.style.width=zoom*100+'%'
  resetLook()
- lake.build({size:n,bus:kind===2,paths,skin:player.skin,palette:palettes[player.skin]})
+ lake.build({size:n,bus:kind===2,paths,skin:player.finish||player.skin,palette:vehiclePalette()})
  $('tour').disabled=false;$('style3d').textContent='2D mode'
  }catch(err){lakePromise=null;lakeFail(err)}
 }
@@ -908,6 +1201,7 @@ $('tour').onclick=()=>{
 }
 
 const initialMode=Number('2')
+applyStyle()
 if(initialMode>=0)kind=initialMode
 home()
 </script></body></html>
