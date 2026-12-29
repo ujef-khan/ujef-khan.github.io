@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://ujef-khan.github.io/arrowfold/sitemap.xml
