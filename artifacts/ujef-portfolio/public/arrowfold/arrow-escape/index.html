@@ -265,6 +265,12 @@ body.landing[data-scenery] #banner svg{display:none}
  #lobby nav{max-width:440px;margin:auto}
 }
 main>header i:after{content:"";width:68%;height:68%;background:white;clip-path:polygon(10% 92%,10% 32%,61% 32%,44% 15%,58% 2%,96% 41%,58% 80%,44% 66%,61% 49%,28% 49%,28% 92%)}
+#bays:not([hidden]){display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:-4px 0 8px}
+#bays button{display:block;padding:0;min-width:0;min-height:43px;color:#fff;background:#6644ca;border-radius:9px;font:bold 10px/16px system-ui;letter-spacing:0}
+#bays button:disabled{opacity:1;background:#e5fff6;color:#136356;border:1px dashed #279679;box-shadow:none}
+#bays strong{font-size:16px}
+#bays svg{width:94%;vertical-align:middle}
+body:has(#bays:not([hidden])) main{width:min(94vw,550px,max(290px,(100svh - 456px)*.79))!important}
 #passengers{display:block;width:100%;border-radius:16px;margin:0 auto 9px;box-shadow:0 3px 0 #26386226}
 body:not(.landing):has(#passengers:not([hidden])) main{width:min(94vw,550px,max(298px,(100svh - 405px)*.79))}
 body:has(#passengers:not([hidden])) #play section{margin:8px 1px 4px}
@@ -293,7 +299,7 @@ body:has(#passengers:not([hidden])) #track{margin-bottom:4px}
 <nav id="tabs"><button>Classic</button><button>Time Rush</button><button>Daily</button></nav>
 <section><img id="modePic" alt=""><strong id="title"></strong><small id="count"></small><span id="hearts"></span></section>
 <div id="track"><div id="bar"></div></div>
-<div id="lakeBar" hidden><strong>Alpine Lake</strong><button id="tour">Lake view</button><button id="style3d">2D mode</button></div><canvas id="passengers" role="img" width="840" height="224" hidden></canvas><div id="viewport"><img hidden id="vista" alt="Lake panorama"><canvas id="lakeCanvas" hidden aria-label="3D lake puzzle"></canvas><svg id="board" aria-label="Arrow puzzle"></svg></div>
+<div id="lakeBar" hidden><strong>Alpine Lake</strong><button id="tour">Lake view</button><button id="style3d">2D mode</button></div><canvas id="passengers" role="img" width="840" height="224" hidden></canvas><div id="bays" hidden></div><div id="viewport"><img hidden id="vista" alt="Lake panorama"><canvas id="lakeCanvas" hidden aria-label="3D lake puzzle"></canvas><svg id="board" aria-label="Arrow puzzle"></svg></div>
 <footer><span id="time"></span><span id="stars"></span><span id="best"></span></footer>
 <p id="message" aria-live="polite"></p>
 <nav><button id="restart"><b>↻</b> Restart</button><button id="undo"><b>↶</b> Undo</button><button id="hint"><b>✧</b> Hint</button></nav>
@@ -351,6 +357,7 @@ function tick(){
  if(atHome||finished||hall.open||look||inBreak)return
  const t=performance.now()
  if(clock!==null){let delta=t-clock,used=Math.min(ice,delta);ice-=used;elapsed+=delta-used;clock=t;if(used)sync()}
+ if(kind===2&&!(mode===1&&elapsed>=limit*1000))crowdTick()
  const left=limit-Math.floor(elapsed/1000)
  $('time').textContent=(mode===1?'Left '+fmt(Math.max(0,left)):'Time '+fmt(Math.floor(elapsed/1000)))
  $('time').classList.toggle('warn',mode===1&&left<=10)
@@ -435,7 +442,7 @@ function start(k){
  if(mode<2)campaign=k
  recordKey=mode+'-'+(mode>=2?day:k)+(kind?'-'+kind:'')
  Array.from($('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
- hints=0;elapsed=0;clock=null;finished=false;revived=false
+ freshDepot();hints=0;elapsed=0;clock=null;finished=false;revived=false
  paths=mode>=2?generate():campaignBoard(k,kind);if(mode===3)clock=performance.now();limit=15+paths.length*3;tick();total=paths.length;lives=3;historyStack=[]
  let side=(n+1)*40
  board.setAttribute('viewBox','0 0 '+side+' '+side)
@@ -471,7 +478,7 @@ function render(){
   const g=$('p'+p.id);g.onclick=()=>tap(p,g);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();tap(p,g)}}
  }
  mountLake()
- stats(mode===3?(run.practice?'Practice • Only you see this time.':'Ranked race • Fastest clear wins.'):mode===1?'Pehle tap ya hint se timer shuru hoga.':mode===2?'Aaj ka puzzle • '+String(day).slice(6)+'/'+String(day).slice(4,6):kind?'Clear a lane to pick up matching passengers.':'Jis arrow ka raasta khaali hai, use tap karo.')
+ stats(mode===3?(run.practice?'Practice • Only you see this time.':'Ranked race • Fastest clear wins.'):mode===1?'Pehle tap ya hint se timer shuru hoga.':mode===2?'Aaj ka puzzle • '+String(day).slice(6)+'/'+String(day).slice(4,6):kind===2?'Send buses before the crowd fills or lose a life.':kind?'Clear a lane to pick up matching passengers.':'Jis arrow ka raasta khaali hai, use tap karo.')
 }
 // A short dual-tone horn. Start the audio context on the tap itself.
 function horn(bus,delay){
@@ -547,6 +554,7 @@ function bounce(p,g,hit,done){
 function tap(p,g){
  if(returning||look||inBreak)return
  if(!lives||!paths.includes(p)||g.classList.contains('bad')||!begin())return
+ if(kind===2&&openBay()===undefined)return stats('All stops busy. Wait for a bus to leave.')
  board.querySelector('.lit')?.classList.remove('lit')
  let hit=blocker(p,cells(paths)),now=epoch
  if(armed&&mode!==3&&player.coins>=10){player.coins-=10;armed=false;hints++;hit=null}
@@ -675,7 +683,7 @@ $('hint').onclick=()=>{
  })
 }
 $('restart').onclick=()=>mode===3?exitRace():start(level)
-$('undo').onclick=()=>{if(!returning&&!finished&&lives&&historyStack.length){paths.push(historyStack.pop());render()}}
+$('undo').onclick=()=>{if(!returning&&!finished&&lives&&historyStack.length){if(kind===2){pressure=Math.max(pressure,busHistory.pop()||0);trips=[]}paths.push(historyStack.pop());render()}}
 $('help').onclick=()=>modal('Kaise khelein?','Arrow mode mein roz 3 free hints milte hain. Phir har extra hint ke liye poora promo dekho. Reset midnight IST.<br><br>Car aur Bus par white arrow aage ki direction batata hai. Daily aur Race mein sabko same Arrow board milta hai.<br><br>Arrow ki tip se seedha edge tak dekho. Beech mein koi bhi line hai toh raasta blocked hai. Rang se koi farq nahi padta. Har galat tap par ek life jaati hai. Undo se pichhla nikla hua arrow wapas aata hai.<br><br>Har mistake par 1 star kam. Hint use karne par bhi 1 star kam. Solve karne par kam se kam 1 star milega.<br><br>Time Rush mein pehle tap ya hint se countdown chalta hai, menu mein bhi. Daily mein har din ek naya puzzle milega. Mode badalne par board reset hoga. Bomb kisi bhi arrow ko hata sakta hai aur ek star kam karta hai. Zoom ke baad board drag karo. Coins sirf pehli clear par milte hain.','Samajh gaya')
 let earned=0,promotion=null
 let player={name:'Player',coins:40,owned:[0],skin:0},zoom=1,ice=0,armed=false,run=null,ranking,submitted=false
@@ -960,7 +968,7 @@ function showBreak(type,callback){
   player.promoIndex=place
   sync()
   const duration=reward?10000:4000
-  const label=type==='life'?'+1 life':type==='hint'?'One hint':'+50 coins'
+  const label=type==='stop'?'One extra stop':type==='life'?'+1 life':type==='hint'?'One hint':'+50 coins'
   spot.innerHTML='<small>TRAFFIC ESCAPE PROMO</small><h2>'+landscapes[place].name+'</h2>'+
    '<div class="preview"><svg viewBox="0 0 400 145"><path d="M0 115H400" stroke="#243849" stroke-width="58"/><path d="M0 115H400" stroke="#faebc5" stroke-dasharray="12 10" stroke-width="3"/><g id="convoy">'+
    vehicle(0,115,0,1,'#ffbb25')+vehicle(-116,115,0,2,'#13c4aa')+'</g></svg></div>'+
@@ -1365,7 +1373,107 @@ function shuttle(x,color,seats,aboard){
  }
  c.restore()
 }
+const bays=$('bays')
+let extraBays=[]
+try{extraBays=[4,5,6].filter(i=>JSON.parse(localStorage.afStops||'[]').includes(i))}catch{}
+let trips=[],pressure=0,lastCrowd=0,busHistory=[]
+const unlocked=i=>i<4||extraBays.includes(i)
+const ridersNow=()=>4+Math.min(2,Math.floor(pressure*3))
+function freshDepot(){
+ trips=[];pressure=0;lastCrowd=0;busHistory=[]
+}
+function openBay(){
+ return Array.from({length:7},(_,i)=>i).find(i=>unlocked(i)&&!trips.some(t=>t.i===i))
+}
+function updateBays(){
+ bays.hidden=atHome||kind!==2
+ if(bays.hidden)return
+ bays.replaceChildren()
+ for(let i=0;i<7;i++){
+  const b=document.createElement('button'),trip=trips.find(t=>t.i===i)
+  b.type='button'
+  b.disabled=unlocked(i)
+  if(trip){
+   b.style.background=paintFor(trip.id)
+   b.innerHTML='<svg viewBox="0 0 50 32"><rect x="3" y="3" width="44" height="23" rx="5" fill="none" stroke="#152946" stroke-width="3"/><path stroke="#173454" stroke-width="9" stroke-dasharray="8 2" d="M7 12h36"/><circle cx="12" cy="26" r="5"/><circle cx="38" cy="26" r="5"/></svg>'
+   b.ariaLabel='Boarding at stop '+(i+1)
+  }else if(b.disabled)b.innerHTML='STOP<br><strong>'+(i+1)+'</strong>'
+  else{
+   b.innerHTML='🔒<br>▶ '+(networkReady?'Ad':'10s')
+   b.ariaLabel='Unlock stop '+(i+1)
+   b.onclick=()=>{
+    if(finished||returning||inBreak||unlocked(i))return
+    if(!navigator.onLine)return stats('Go online to unlock a stop.')
+    showBreak('stop',ok=>{
+     if(!ok)return stats('Skipped or unavailable. Stop still locked.')
+     extraBays.push(i)
+     try{localStorage.afStops=JSON.stringify(extraBays)}catch{}
+     updateBays()
+     stats('Stop '+(i+1)+' unlocked! More time before the crowd fills.')
+    })
+   }
+  }
+  bays.append(b)
+ }
+}
+function crowdTick(){
+ const delta=elapsed-lastCrowd
+ lastCrowd=elapsed
+ if(!paths.length||popup.open||document.hidden||returning||delta<=0)return
+ pressure+=Math.min(delta,500)/(Math.max(10000,18000-350*(level-1))+3000*extraBays.length)
+ if(pressure>=1){
+  pressure=0;lives--;note(110)
+  finished=!lives
+  stats('Crowd full! One life lost.')
+  if(finished)outOfLives('Crowd full! Send buses faster.')
+ }
+}
+function dispatch(id){
+ const i=openBay()
+ busHistory.push(pressure)
+ const available=Array.from({length:6},(_,s)=>s).filter(s=>!trips.some(t=>t.slot===s&&performance.now()-t.start<880))
+ const slot=available[stopQueue.indexOf(id)]??available.at(-1)??5
+ trips.push({id,i,slot,start:performance.now(),count:ridersNow()})
+ pressure=Math.max(0,pressure-.45)
+ stopQueue=paths.map(p=>p.id)
+ updateBays()
+}
+function depotFrame(now){
+ const c=platform,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+ const active=trips.filter(t=>now-t.start<1150)
+ if(active.length!==trips.length){trips=active;updateBays()}
+ const count=ridersNow(),waiting=count*paths.length
+ const label=waiting+' waiting'
+ if(stopCanvas.getAttribute('aria-label')!==label)stopCanvas.setAttribute('aria-label',label)
+ c.fillStyle='#daeafa';c.fillRect(0,0,420,112)
+ shape(0,0,420,28,0,pressure>.76?'#b42c41':'#152d52')
+ c.textAlign='left';c.font='bold 15px system-ui';c.fillStyle='white'
+ c.fillText(label,10,19);c.fillText('Crowd',124,19)
+ shape(185,9,176,10,5,'#476081')
+ if(pressure>0)shape(185,9,176*pressure,10,5,pressure>.76?'#ffcb52':'#45e4af')
+ c.fillStyle='white';c.fillText(Math.floor(pressure*100)+'%',370,19)
+ const slots=Array(6).fill(null)
+ for(const t of trips)if(now-t.start<880)slots[t.slot]=t
+ let j=0
+ slots.forEach((trip,i)=>{
+  let id=trip?trip.id:stopQueue[j++]
+  const x=i*70+35
+  shape(x-33,31,66,78,9,'#ffffffaa')
+  if(id===undefined)return
+  let color=paintFor(id)
+  shape(x-22,105,44,4,2,color)
+  for(let k=0;k<(trip?trip.count:count);k++){
+   const f=trip?Math.min(1,Math.max(0,(now-trip.start-k*68)/530)):0
+   if(f>=1)continue
+   const rowSize=k<3?3:(trip?trip.count:count)-3,px=x+(k%3-(rowSize-1)/2)*20,py=k<3?67:102
+   passenger(px+((trip?.i*60+30||px)-px)*f,py+(132-py)*f,color,reduce?0:now/(trip?47:220)+k+i,!!trip&&!reduce,.9)
+  }
+ })
+ stopFrame=requestAnimationFrame(drawStop)
+}
+
 function drawStop(now){
+ if(kind===2)return depotFrame(now)
  const c=platform
  const seats=kind===2?3:2
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -1410,6 +1518,7 @@ function drawStop(now){
  if(boarding||t===1||(!reduced&&queue.length))stopFrame=requestAnimationFrame(drawStop)
 }
 function resetStop(){
+ updateBays()
  cancelAnimationFrame(stopFrame)
  boarding=null
  stopCanvas.hidden=atHome||!kind
@@ -1422,6 +1531,7 @@ function updateStopLabel(){
  stopCanvas.setAttribute('aria-label',(kind===2?'Bus':'Car')+' stop · '+paths.length*(kind===2?3:2)+' passengers waiting')
 }
 function pickUp(id){
+ if(kind===2)return dispatch(id)
  if(boarding)stopQueue=stopQueue.filter(v=>v!==boarding.id)
  boarding={start:performance.now(),id,slot:Math.min(5,stopQueue.indexOf(id))}
  updateStopLabel()
