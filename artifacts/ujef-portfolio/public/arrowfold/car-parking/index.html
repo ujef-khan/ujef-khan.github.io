@@ -178,11 +178,98 @@ body[data-scenery].dark #board:not(.lite) {background:linear-gradient(#10222bdd,
 .dark .brand span{color:#bafa77}
 @media(max-width:370px){.brand span{font-size:10px;letter-spacing:0}main>header{gap:4px}}
 @media(max-width:345px){main>header i{display:none}}
+body{--ink:#122d55;--blue:#3054d8;--panel:#fff;--soft:#54678a;--shadow:#17276c18;--muted:#dfe9ff;color:var(--ink);background:radial-gradient(ellipse at 12% 8%,#e0fbff,transparent 52%),linear-gradient(145deg,#edf5ff,#ecebff);background-attachment:fixed}
+body.dark{--ink:#f6f8ff;--soft:#becde5;--panel:#1c2f4d;--muted:#263f61;--shadow:#040e2344;--blue:#84c5ff;background:linear-gradient(160deg,#152c47,#10182d);color:var(--ink)}
+body.landing main{width:min(92vw,480px);padding:18px 0 24px}
+main>header{gap:7px}
+main>header i{display:grid;place-items:center;padding:0;width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,#6452fb,#246ced);color:white;box-shadow:0 3px 0 #213ab4;font-style:normal}
+main>header .brand{font-size:23px;font-weight:900;letter-spacing:-1px}
+main>header .brand span{color:var(--blue);font-size:10px;text-transform:uppercase;letter-spacing:1.15px;font-weight:850}
+main>header button,#top button,#lobby nav button,#play nav:not(#tabs) button:not(#hint){background:var(--panel);color:var(--ink);box-shadow:0 3px 0 var(--shadow);font-weight:760}
+main>header button{border-radius:14px;font-size:18px}
+#top{margin:17px 0 0;gap:9px}
+#top button{font-size:13px;border-radius:14px;padding:10px 5px}
+#top #shop{background:#ffdd71;color:#653908;box-shadow:0 3px 0 #efa63d}
+#champ{background:linear-gradient(110deg,#233d81,#4c43b4);padding:12px 16px;margin:13px 0 0;border-radius:16px;box-shadow:0 3px 0 #172961}
+#champ b{color:#ffe475}
+body.landing #banner{display:none}
+body.landing[data-scenery] #banner{display:block;height:62px;margin:16px 0 0;background-position:center 62%}
+body.landing[data-scenery] #banner svg{display:none}
+#lobby .modeHeading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:23px 0 13px}
+#lobby .modeHeading h2{font-size:22px;font-weight:850;margin:0}
+#lobby #topic{color:var(--soft);font-size:12px;text-align:right;margin:0;letter-spacing:0;max-width:47%}
+#choices{grid-template-columns:1fr;gap:12px}
+#choices button{--accent:#7141dc;--tint:#f1eaff;position:relative;display:grid;grid-template-columns:clamp(78px,23vw,99px) 1fr 25px;text-align:left;padding:6px 14px 6px 6px;gap:14px;background:var(--panel);color:var(--ink);border:2px solid var(--panel);border-radius:23px;box-shadow:0 4px 0 var(--shadow),0 8px 22px #17387a09;transition:transform .17s,border-color .17s}
+#choices button:nth-child(2){--accent:#ee4251;--tint:#fff1ed}
+#choices button:nth-child(3){--accent:#d5840c;--tint:#fff6d9}
+#choices button[aria-pressed=true]{border-color:var(--accent);background:linear-gradient(105deg,var(--tint),white);color:#16294a;box-shadow:0 4px 0 var(--accent)}
+#choices img{width:100%;display:block;aspect-ratio:1;object-fit:cover;border-radius:16px}
+#choices .modeName{display:block;font-size:clamp(17px,5vw,22px);font-weight:850;letter-spacing:-.55px}
+#choices button small{display:block;margin:4px 0 0;font-size:12px;color:var(--soft);line-height:1.3;font-weight:550}
+#choices button[aria-pressed=true] small{color:#475a78}
+#choices button .lv{display:inline-block;margin-top:7px;font-weight:800;color:var(--accent);font-size:13px}
+.dark #choices button[aria-pressed=false] .lv{color:#aec5ff}
+#choices .pick{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--muted);display:grid;place-items:center}
+#choices [aria-pressed=true] .pick{background:var(--accent);box-shadow:none}
+#choices [aria-pressed=true] .pick:before{content:'';width:10px;height:5px;border:solid white;border-width:0 0 3px 3px;transform:translateY(-1px) rotate(-45deg)}
+#go,.dark #go{margin-top:20px;background:linear-gradient(#3c83ff,#2159e4);border:1px solid #386bff;border-radius:18px;color:white;box-shadow:0 5px 0 #173bb1,inset 0 2px 0 #ffffff52;font-size:20px;font-weight:850;padding:15px 0}
+#go:active{box-shadow:0 2px 0 #173bb1;transform:translateY(3px)}
+#previewCount{margin:12px 0;color:var(--soft)}
+#description{display:none}
+#lobby nav button{border-radius:15px;padding:13px 0}
+#lobby nav button:before{content:'◷';color:var(--blue);font-size:20px;line-height:1}
+#lobby #today:before{content:'★';color:#df8d12}
+.guide p,#play footer,#play #message,#count{color:var(--soft)}
+#tabs{background:var(--muted);border-radius:17px}
+#tabs button{color:var(--soft)}
+#tabs [aria-pressed=true],.dark #tabs [aria-pressed=true]{background:#2e60e8;color:white;border-radius:14px}
+#track{background:var(--muted);margin-bottom:10px}
+#bar{background:linear-gradient(90deg,#23bbba,#386bff)}
+#play section{justify-content:flex-start;gap:9px;margin:13px 1px 9px}
+#play section img{width:42px;height:42px;border-radius:13px;box-shadow:0 2px 0 var(--shadow)}
+#play #hearts{margin-left:auto;white-space:nowrap;letter-spacing:1px}
+#title{font-size:clamp(17px,4vw,21px)}
+#play #hint,.dark #play #hint{display:flex;background:#ffdd71;box-shadow:0 3px 0 #e8a52e;color:#62380b;min-height:48px;gap:4px;font-size:15px;padding:6px 3px;flex:1.32}
+#hint .hintCount{font-weight:850;font-size:12px;background:#fff7d7;padding:4px 6px;border-radius:9px;color:#633a0d;white-space:nowrap}
+#play nav:not(#tabs){gap:7px}
+#tools button{font-size:12px}
+#viewport{box-shadow:0 4px 0 var(--shadow),0 10px 22px #2149820a}
+#play #message{min-height:22px;font-size:13px}
+#play #board .lit{color:#ff9d00!important;filter:drop-shadow(0 0 5px #ffb92f)}
+@media(max-width:380px){
+ main>header{gap:4px}main>header .brand{font-size:18px}main>header .brand span{font-size:9px;letter-spacing:.6px}
+ main>header i{width:32px;height:34px}
+ #choices button{gap:10px;padding-right:10px}
+ #choices button small{font-size:11px}
+ #play nav:not(#tabs) button{font-size:12px}
+ #tools button{padding-inline:2px}
+ #lobby .modeHeading h2{font-size:19px}
+ #play #hint{font-size:13px}
+ #play section img{width:34px;height:34px}
+}
+@media(max-width:348px){body:not(.landing) main>header i{display:none}#tools button{font-size:11px!important}#choices button small{display:none}}
+@media(min-width:760px){
+ body.landing main{width:min(90vw,900px);padding:30px 12px}
+ .landing main>header .brand{font-size:29px}
+ .landing #top{display:inline-flex;width:48%;vertical-align:middle}
+ .landing #champ{display:inline-flex;width:49%;margin:17px 0 0 2%;vertical-align:middle}
+ #choices{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ #choices button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:11px;padding:9px 9px 18px}
+ #choices .pick{position:absolute;top:19px;right:19px;background:white;width:30px;height:30px}
+ #choices .modeCopy{padding-inline:7px}
+ #choices .modeName{font-size:23px}
+ #choices button small{font-size:14px}
+ #lobby .modeHeading h2{font-size:28px}
+ #lobby #topic{font-size:15px}
+ #go{display:flex;width:min(100%,440px);margin:26px auto 0}
+ #lobby nav{max-width:440px;margin:auto}
+}
+main>header i:after{content:"";width:68%;height:68%;background:white;clip-path:polygon(10% 92%,10% 32%,61% 32%,44% 15%,58% 2%,96% 41%,58% 80%,44% 66%,61% 49%,28% 49%,28% 92%)}
 </style></head><body>
 <main>
-<header><button id="backHome">‹ Home</button><i>↱</i><span class="brand">ArrowFold<span>Traffic Escape</span></span><button id="sound" aria-label="Sound">♫</button><button id="night" aria-label="Dark mode">☾</button><button id="levels" aria-label="Levels">▦</button><button id="help" aria-label="How to play">?</button></header>
+<header><button id="backHome">‹ Home</button><i aria-hidden="true"></i><span class="brand">ArrowFold<span>Traffic Escape</span></span><button id="sound" aria-label="Sound">♫</button><button id="night" aria-label="Dark mode">☾</button><button id="levels" aria-label="Levels">▦</button><button id="help" aria-label="How to play">?</button></header>
 <nav id="top"><button id="profile"></button><button id="shop"></button><button id="race">⚑ Race</button></nav><button id="champ"><b>♛</b> Champion <span id="tier"></span> ›</button><div id="lobby">
-<h1 id="topic">Car Parking Puzzle · 1,000 levels</h1><div id="banner"><svg viewBox="0 0 420 145" aria-hidden="true">
+<div id="banner"><svg viewBox="0 0 420 145" aria-hidden="true">
 <defs><pattern id="dot" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.1" fill="#48817a"/></pattern></defs>
 <rect width="420" height="145" fill="url(#dot)"/>
 <path d="M-20 112H253Q292 112 292 74T331 36H450" stroke="#4f7974" stroke-width="56" fill="none"/>
@@ -190,7 +277,7 @@ body[data-scenery].dark #board:not(.lite) {background:linear-gradient(#10222bdd,
 <path d="M-20 112H253Q292 112 292 74T331 36H450" stroke="#a8cbc9" stroke-dasharray="10 9" stroke-width="2" fill="none"/>
 <path d="M19 62H59V26H220V60H246m-12-12 12 12-12 12" stroke="#bef978" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
 <g id="fleet"></g></svg></div>
-<h2>Choose your mode</h2>
+<div class="modeHeading"><h2>Choose a mode</h2><h1 id="topic">Car Parking Puzzle · 1,000 levels</h1></div>
 <noscript>Enable JavaScript to play. The rules and mode links are available below.</noscript><div id="choices"></div>
 <p id="description"></p>
 <button id="go"></button>
@@ -199,7 +286,7 @@ body[data-scenery].dark #board:not(.lite) {background:linear-gradient(#10222bdd,
 <div class="guide"><div class="modeLinks"><a href="/arrowfold/">ArrowFold</a> › Car Parking Puzzle</div><h2>How to clear a parking jam</h2><p>Each car occupies two spaces. The white arrow shows which way it drives. Start with an outward-facing car beside the edge. You can also clear a car in the middle if every space ahead is open.</p><p>If a blue car faces a red car’s side, follow the red car’s arrow. Move red first if it can leave. A horn and a bounce mean the lane was blocked. Zoom in on crowded boards or use 2D mode for a flat view.</p><details><summary lang="hi">कैसे खेलें?</summary><p lang="hi">कार के ऊपर सफेद तीर देखें। अगर सामने दूसरी गाड़ी खड़ी है तो पहले उसे निकालने की कोशिश करें।</p></details><div class="modeLinks"><a lang="hi" href="/arrowfold/guide-hi/">हिंदी में खेलना सीखें</a><a href="/arrowfold/">ArrowFold</a><a href="/arrowfold/arrow-escape/">Arrow Escape</a><a href="/arrowfold/car-parking/">Car Parking</a><a href="/arrowfold/bus-jam/">Bus Jam</a></div></div>
 </div><div id="play" hidden>
 <nav id="tabs"><button>Classic</button><button>Time Rush</button><button>Daily</button></nav>
-<section><strong id="title"></strong><small id="count"></small><span id="hearts"></span></section>
+<section><img id="modePic" alt=""><strong id="title"></strong><small id="count"></small><span id="hearts"></span></section>
 <div id="track"><div id="bar"></div></div>
 <div id="lakeBar" hidden><strong>Alpine Lake</strong><button id="tour">Lake view</button><button id="style3d">2D mode</button></div><div id="viewport"><img hidden id="vista" alt="Lake panorama"><canvas id="lakeCanvas" hidden aria-label="3D lake puzzle"></canvas><svg id="board" aria-label="Arrow puzzle"></svg></div>
 <footer><span id="time"></span><span id="stars"></span><span id="best"></span></footer>
@@ -337,6 +424,7 @@ const pos=([x,y])=>[40*x+40,40*y+40]
 function start(k){
  atHome=false;$('lobby').hidden=true;$('play').hidden=false;document.body.classList.remove('landing')
  if(mode>=2)selectKind(0)
+ $('modePic').src=modeArt(kind)
 
  epoch++;$("restart").textContent=mode===3?"Leave":"Restart";popup.close();day=mode===3?run.day:dateKey();level=mode>=2?16:k;armed=false;ice=0;setZoom(1)
  if(mode<2)campaign=k
@@ -526,14 +614,64 @@ function win(){
  })
  const replay=document.createElement('button');replay.textContent='Replay';replay.onclick=()=>start(level);popup.append(replay);const back=document.createElement('button');back.textContent='Home';back.onclick=home;popup.append(back)
 }
+const dailyHintLimit=3
+let cachedHintDay=0
+function hintsLeft(){
+ const today=dateKey()
+ let state=player.arrowHints
+ try{
+  const saved=JSON.parse(localStorage.afArrowHints||'null')
+  if(saved?.day===today)state=saved
+ }catch{}
+ cachedHintDay=today
+ if(state?.day!==today||!Number.isInteger(state.used))return dailyHintLimit
+ return Math.max(0,dailyHintLimit-Math.max(0,state.used))
+}
+function updateHint(){
+ const left=hintsLeft()
+ const text=kind?'':left?left+' free':'▶ Promo'
+ $('hint').innerHTML='Hint'+(text?'<span class="hintCount">'+text+'</span>':'')
+ $('hint').setAttribute('aria-label',kind?'Hint':left?'Hint, '+left+' free today':'Hint, watch a promo')
+}
+window.addEventListener('storage',event=>{if(event.key==='afArrowHints')updateHint()})
+setInterval(()=>{if(cachedHintDay!==dateKey())updateHint()},30000)
+function revealHint(useFree){
+ if(returning||atHome||finished||!lives||!paths.length||board.querySelector('.lit'))return
+ const chosen=free()[0]
+ if(!chosen||!begin())return
+ if(useFree){
+  const left=hintsLeft()
+  if(!left)return
+  player.arrowHints={day:dateKey(),used:dailyHintLimit-left+1}
+  try{localStorage.afArrowHints=JSON.stringify(player.arrowHints)}catch{}
+ }
+ hints++
+ note(740)
+ $('p'+chosen.id).classList.add('lit')
+ stats('Golden arrow ka raasta khaali hai.')
+}
 $('hint').onclick=()=>{
- if(returning||!paths.length||!lives||!begin())return
+ if(returning||look||finished||inBreak||!paths.length||!lives||mode===3)return
  if(board.querySelector('.lit'))return
- hints++;note(740);$('p'+free()[0].id).classList.add('lit');stats('Golden arrow ka raasta khaali hai.')
+ if(kind)return revealHint(false)
+ if(hintsLeft())return revealHint(true)
+ if(!navigator.onLine){
+  stats('Hints reset at midnight IST. Connect to watch a promo.')
+  return
+ }
+ modal('One more hint?','Your 3 free hints reset at midnight IST. Finish a promo to reveal one clear arrow.','Back')
+ addButton(networkReady?'Watch ad · 1 hint':'Watch 10s promo · 1 hint',()=>{
+  if(finished||!begin())return
+  popup.close()
+  showBreak('hint',success=>{
+   if(success)revealHint(false)
+   else stats('Promo skipped or unavailable. Tap Hint to retry.')
+  })
+ })
 }
 $('restart').onclick=()=>mode===3?exitRace():start(level)
 $('undo').onclick=()=>{if(!returning&&!finished&&lives&&historyStack.length){paths.push(historyStack.pop());render()}}
-$('help').onclick=()=>modal('Kaise khelein?','Car aur Bus par white arrow aage ki direction batata hai. Daily aur Race mein sabko same Arrow board milta hai.<br><br>Arrow ki tip se seedha edge tak dekho. Beech mein koi bhi line hai toh raasta blocked hai. Rang se koi farq nahi padta. Har galat tap par ek life jaati hai. Undo se pichhla nikla hua arrow wapas aata hai.<br><br>Har mistake par 1 star kam. Hint use karne par bhi 1 star kam. Solve karne par kam se kam 1 star milega.<br><br>Time Rush mein pehle tap ya hint se countdown chalta hai, menu mein bhi. Daily mein har din ek naya puzzle milega. Mode badalne par board reset hoga. Bomb kisi bhi arrow ko hata sakta hai aur ek star kam karta hai. Zoom ke baad board drag karo. Coins sirf pehli clear par milte hain.','Samajh gaya')
+$('help').onclick=()=>modal('Kaise khelein?','Arrow mode mein roz 3 free hints milte hain. Phir har extra hint ke liye poora promo dekho. Reset midnight IST.<br><br>Car aur Bus par white arrow aage ki direction batata hai. Daily aur Race mein sabko same Arrow board milta hai.<br><br>Arrow ki tip se seedha edge tak dekho. Beech mein koi bhi line hai toh raasta blocked hai. Rang se koi farq nahi padta. Har galat tap par ek life jaati hai. Undo se pichhla nikla hua arrow wapas aata hai.<br><br>Har mistake par 1 star kam. Hint use karne par bhi 1 star kam. Solve karne par kam se kam 1 star milega.<br><br>Time Rush mein pehle tap ya hint se countdown chalta hai, menu mein bhi. Daily mein har din ek naya puzzle milega. Mode badalne par board reset hoga. Bomb kisi bhi arrow ko hata sakta hai aur ek star kam karta hai. Zoom ke baad board drag karo. Coins sirf pehli clear par milte hain.','Samajh gaya')
 let earned=0,promotion=null
 let player={name:'Player',coins:40,owned:[0],skin:0},zoom=1,ice=0,armed=false,run=null,ranking,submitted=false
 try{Object.assign(player,JSON.parse(localStorage.afPro||'{}'))}catch{}
@@ -549,6 +687,7 @@ function sync(){
  $('bomb').textContent=armed?'Cancel bomb':'Bomb · 10'
  $('freeze').textContent=ice>0?'❄ '+Math.ceil(ice/1000)+'s':'Freeze · 10'
  $('undo').disabled=finished||mode===3||!historyStack?.length
+ updateHint()
  $('hint').disabled=finished||mode===3; $('race').disabled=mode===3
 }
 function setZoom(v){
@@ -816,7 +955,7 @@ function showBreak(type,callback){
   player.promoIndex=place
   sync()
   const duration=reward?10000:4000
-  const label=type==='life'?'+1 life':'+50 coins'
+  const label=type==='life'?'+1 life':type==='hint'?'One hint':'+50 coins'
   spot.innerHTML='<small>TRAFFIC ESCAPE PROMO</small><h2>'+landscapes[place].name+'</h2>'+
    '<div class="preview"><svg viewBox="0 0 400 145"><path d="M0 115H400" stroke="#243849" stroke-width="58"/><path d="M0 115H400" stroke="#faebc5" stroke-dasharray="12 10" stroke-width="3"/><g id="convoy">'+
    vehicle(0,115,0,1,'#ffbb25')+vehicle(-116,115,0,2,'#13c4aa')+'</g></svg></div>'+
@@ -1036,6 +1175,9 @@ function selectKind(i){
  try{highest=Math.max(1,Math.min(1000,Number(localStorage[keys[i]])||1));localStorage.afKind=i}catch{}
  campaign=highest
 }
+function modeArt(index){
+ return '/arrowfold/'+['arrow','car','bus'][index]+'.webp'
+}
 function home(){
  returning=null
  detachLake()
@@ -1049,7 +1191,9 @@ function home(){
  let unlocked=1
  try{unlocked=Number(localStorage[keys[i]])||1}catch{}
  let b=document.createElement('button')
- b.innerHTML='<svg viewBox="0 0 144 68" aria-hidden="true">'+(i?vehicle(72,34,0,i,finishes[player.finish].colors?.[i-1]||(i===1?'#00847a':'#e38423')):'<path d="M23 48H60V20H119M101 6L119 20 101 35" fill="none" stroke="#6455cb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>')+'</svg>'+name+'<small>Level '+unlocked+'</small>'
+ const headline=['Arrow Escape','Car Parking','Bus Jam'][i]
+ const caption=['Trace a path to the edge','Clear the parking lot','Open a lane for every bus'][i]
+ b.innerHTML='<img alt="" src="'+modeArt(i)+'"><span class="modeCopy"><span class="modeName">'+headline+'</span><small>'+caption+'</small><span class="lv">Level '+unlocked+'</span></span><span class="pick" aria-hidden="true"></span>'
  b.setAttribute('aria-pressed',i===kind);b.onclick=()=>{
  if(initialMode>=0&&initialMode!==i){location.assign(['/arrowfold/arrow-escape/','/arrowfold/car-parking/','/arrowfold/bus-jam/'][i]);return}
  selectKind(i);home();note(410+i*100)}
